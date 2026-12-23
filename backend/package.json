@@ -1,0 +1,32 @@
+{
+  "name": "snapbuild-backend",
+  "version": "1.0.0",
+  "description": "Backend for Snap Build AI App Builder",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch-path=src src/index.js",
+    "dev:stable": "node src/index.js",
+    "start": "node src/index.js",
+    "db:migrate": "node src/db/migrate.js",
+    "build:template": "node --env-file=.env scripts/build-template.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@google/genai": "^1.0.0",
+    "bcryptjs": "^3.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "e2b": "^2.68.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "mime-types": "^3.0.2",
+    "openai": "^4.85.0",
+    "pg": "^8.13.3",
+    "redis": "^6.4.0",
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
+  }
+}
