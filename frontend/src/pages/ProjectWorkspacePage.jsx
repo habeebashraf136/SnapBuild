@@ -25,6 +25,7 @@ import { ChatTimeline } from "../components/ChatTimeline.jsx";
 import { DeployModal } from "../components/DeployModal.jsx";
 import { FileExplorer } from "../components/FileExplorer.jsx";
 import { SandboxLoader } from "../components/SandboxLoader.jsx";
+import { ThemeToggle } from "../components/ThemeToggle.jsx";
 
 const VIEWPORT_WIDTHS = {
   desktop: "100%",
@@ -98,6 +99,7 @@ export function ProjectWorkspacePage() {
   const [sending, setSending] = useState(false);
 
   const [activeTab, setActiveTab] = useState("preview");
+  const [mobilePane, setMobilePane] = useState("chat"); // "chat" | "preview" below md (768px)
   const [viewport, setViewport] = useState("desktop");
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
@@ -680,30 +682,30 @@ export function ProjectWorkspacePage() {
 
   if (loadError) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-4 text-center">
-        <p className="text-sm text-rose-400">{loadError}</p>
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)] px-4 text-center">
+        <p className="text-sm text-[var(--danger)]">{loadError}</p>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#111116] px-3 py-1.5 text-xs text-zinc-200 hover:bg-[#18181F]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Dashboard
+          Back to Projects
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#09090B] text-zinc-100">
-      {/* Top Bar (52px) */}
-      <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0D0D12] px-4">
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg)] text-[var(--text-primary)]">
+      {/* Top Bar (48px) */}
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <Link
             to="/"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#18181F] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-white/[0.15] hover:text-white"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-xs font-medium text-[var(--text-primary)] transition-opacity hover:opacity-85"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Projects
+            <span className="hidden sm:inline">Projects</span>
           </Link>
 
           {editingTitle ? (
@@ -722,7 +724,7 @@ export function ProjectWorkspacePage() {
               }}
               autoFocus
               maxLength={120}
-              className="max-w-[220px] rounded-md border border-white/20 bg-[#18181F] px-2 py-0.5 text-sm font-semibold text-zinc-100 outline-none sm:max-w-[360px]"
+              className="h-7 max-w-[180px] rounded-md border border-[var(--accent)] bg-[var(--surface-elevated)] px-2 text-xs font-semibold text-[var(--text-primary)] outline-none sm:max-w-[320px] sm:text-sm"
             />
           ) : (
             <button
@@ -732,71 +734,113 @@ export function ProjectWorkspacePage() {
                 setEditingTitle(true);
               }}
               title="Click to rename project"
-              className="group inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition hover:bg-white/[0.06]"
+              className="group inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[var(--surface-elevated)]"
             >
-              <h1 className="max-w-[180px] truncate text-sm font-semibold tracking-tight text-zinc-100 sm:max-w-[340px]">
+              <h1 className="max-w-[130px] truncate text-xs font-semibold tracking-tight text-[var(--text-primary)] sm:max-w-[300px] sm:text-[13px]">
                 {project?.title}
               </h1>
-              <Pencil className="h-3 w-3 shrink-0 text-zinc-500 opacity-0 transition group-hover:opacity-100" />
+              <Pencil className="h-3 w-3 shrink-0 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
             </button>
           )}
 
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+            className={`hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${
               isRunning
-                ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
-                : "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                ? "bg-[var(--warning-muted)] text-[var(--warning)]"
+                : "bg-[var(--success-muted)] text-[var(--success)]"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isRunning ? "animate-pulse bg-amber-400" : "bg-emerald-400"
+                isRunning
+                  ? "animate-pulse bg-[var(--warning)]"
+                  : "bg-[var(--success)]"
               }`}
             />
             {isRunning ? "Building..." : "Ready"}
           </span>
         </div>
 
-        {/* Preview | Files Segmented Toggle */}
-        <div className="flex shrink-0 items-center gap-1 rounded-full border border-white/[0.08] bg-[#111116] p-0.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("preview")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all duration-150 ${
-              activeTab === "preview"
-                ? "bg-zinc-100 text-zinc-950 shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <Globe className="h-3.5 w-3.5" />
-            Preview
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("files")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all duration-150 ${
-              activeTab === "files"
-                ? "bg-zinc-100 text-zinc-950 shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <FolderTree className="h-3.5 w-3.5" />
-            Files
-          </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+
+          {/* Preview | Files Segmented Toggle */}
+          <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("preview");
+                setMobilePane("preview");
+              }}
+              className={`inline-flex h-6 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors ${
+                activeTab === "preview"
+                  ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Globe className="h-3 w-3" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("files");
+                setMobilePane("preview");
+              }}
+              className={`inline-flex h-6 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors ${
+                activeTab === "files"
+                  ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <FolderTree className="h-3 w-3" />
+              <span className="hidden sm:inline">Files</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      {/* Mobile Chat | Preview Tab Switch (< 768px) */}
+      <div className="flex shrink-0 items-center border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 md:hidden">
+        <div className="grid w-full grid-cols-2 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] p-0.5">
+          <button
+            type="button"
+            onClick={() => setMobilePane("chat")}
+            className={`rounded-[5px] py-1 text-xs font-medium transition-colors ${
+              mobilePane === "chat"
+                ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Chat
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane("preview")}
+            className={`rounded-[5px] py-1 text-xs font-medium transition-colors ${
+              mobilePane === "preview"
+                ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            {activeTab === "files" ? "Files" : "Preview"}
+          </button>
+        </div>
+      </div>
 
       {/* Split Workspace */}
       <div
         ref={splitContainerRef}
-        className={`flex min-h-0 flex-1 flex-col lg:flex-row ${
+        className={`flex min-h-0 flex-1 flex-col md:flex-row ${
           isDragging ? "select-none" : ""
         }`}
       >
         {/* Left: Chat & Tool Timeline */}
         <section
           style={{ "--chat-width": `${chatWidth}px` }}
-          className="flex h-1/2 min-h-0 flex-col border-b border-white/[0.08] lg:h-full lg:w-[var(--chat-width)] lg:shrink-0 lg:border-r lg:border-b-0"
+          className={`${
+            mobilePane === "chat" ? "flex" : "hidden"
+          } min-h-0 flex-1 flex-col bg-[var(--bg)] md:flex md:h-full md:w-[var(--chat-width)] md:flex-none md:shrink-0 md:border-r md:border-[var(--border)]`}
         >
           <ChatTimeline
             items={items}
@@ -806,9 +850,9 @@ export function ProjectWorkspacePage() {
 
           <form
             onSubmit={handleSendPrompt}
-            className="border-t border-white/[0.08] bg-[#09090B] p-3"
+            className="border-t border-[var(--border)] bg-[var(--surface)] p-3"
           >
-            <div className="flex items-end gap-2 rounded-2xl border border-white/[0.08] bg-[#111116] p-2.5 shadow-lg transition-all duration-200 ease-out focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/[0.06]">
+            <div className="flex items-end gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] p-2 transition-colors focus-within:border-[var(--accent)]">
               <textarea
                 ref={promptTextareaRef}
                 rows={2}
@@ -820,7 +864,7 @@ export function ProjectWorkspacePage() {
                     ? "Agent is running — click Stop to interrupt..."
                     : "Ask Snap Build to add a feature or fix a bug..."
                 }
-                className="min-h-[48px] flex-1 resize-none overflow-hidden bg-transparent px-2 pt-1 pb-1.5 text-sm leading-relaxed text-zinc-100 placeholder-zinc-500 outline-none"
+                className="min-h-[44px] flex-1 resize-none overflow-hidden bg-transparent px-1.5 pt-0.5 pb-1 text-[13px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
               />
               {isRunning ? (
                 <button
@@ -829,12 +873,12 @@ export function ProjectWorkspacePage() {
                   disabled={stopping}
                   title="Stop generating"
                   aria-label="Stop generating"
-                  className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 shadow-md transition-all duration-200 ease-out hover:scale-105 hover:bg-white disabled:opacity-50"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--text-primary)] text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {stopping ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Square className="h-3.5 w-3.5 fill-current" />
+                    <Square className="h-3 w-3 fill-current" />
                   )}
                 </button>
               ) : (
@@ -843,12 +887,12 @@ export function ProjectWorkspacePage() {
                   disabled={!promptInput.trim() || sending}
                   title="Send prompt"
                   aria-label="Send prompt"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 shadow-sm transition-all duration-200 ease-out hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--text-primary)] text-[var(--bg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   {sending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <ArrowUp className="h-4 w-4" />
+                    <ArrowUp className="h-3.5 w-3.5" />
                   )}
                 </button>
               )}
@@ -862,29 +906,35 @@ export function ProjectWorkspacePage() {
           aria-orientation="vertical"
           title="Drag to resize"
           onMouseDown={() => setIsDragging(true)}
-          className={`hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center transition-colors lg:flex ${
-            isDragging ? "bg-zinc-400/40" : "bg-transparent hover:bg-white/[0.12]"
+          className={`hidden w-1 shrink-0 cursor-col-resize transition-colors md:block ${
+            isDragging
+              ? "bg-[var(--accent)]"
+              : "bg-transparent hover:bg-[var(--border)]"
           }`}
         />
 
         {/* Right: Preview / File Explorer */}
-        <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0D0D12]">
+        <section
+          className={`${
+            mobilePane === "preview" ? "flex" : "hidden"
+          } min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg)] md:flex`}
+        >
           {activeTab === "preview" ? (
-            <div className="flex h-full min-h-0 flex-col p-3">
+            <div className="flex h-full min-h-0 flex-col p-2.5">
               {/* Browser Frame Card */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#111116] shadow-2xl">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
                 {/* Preview Toolbar */}
-                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#141419] px-3 py-2">
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
                   {/* Left: Viewport Switcher */}
-                  <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0D0D12] p-0.5">
+                  <div className="flex items-center gap-0.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] p-0.5">
                     <button
                       type="button"
                       onClick={() => setViewport("desktop")}
                       title="Desktop view"
-                      className={`rounded-md p-1.5 transition ${
+                      className={`rounded-[5px] p-1 transition-colors ${
                         viewport === "desktop"
-                          ? "bg-[#18181F] text-white"
-                          : "text-zinc-500 hover:text-zinc-200"
+                          ? "bg-[var(--surface)] text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       <Monitor className="h-3.5 w-3.5" />
@@ -893,10 +943,10 @@ export function ProjectWorkspacePage() {
                       type="button"
                       onClick={() => setViewport("tablet")}
                       title="Tablet view (768px)"
-                      className={`rounded-md p-1.5 transition ${
+                      className={`rounded-[5px] p-1 transition-colors ${
                         viewport === "tablet"
-                          ? "bg-[#18181F] text-white"
-                          : "text-zinc-500 hover:text-zinc-200"
+                          ? "bg-[var(--surface)] text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       <Tablet className="h-3.5 w-3.5" />
@@ -905,10 +955,10 @@ export function ProjectWorkspacePage() {
                       type="button"
                       onClick={() => setViewport("mobile")}
                       title="Mobile view (375px)"
-                      className={`rounded-md p-1.5 transition ${
+                      className={`rounded-[5px] p-1 transition-colors ${
                         viewport === "mobile"
-                          ? "bg-[#18181F] text-white"
-                          : "text-zinc-500 hover:text-zinc-200"
+                          ? "bg-[var(--surface)] text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       <Smartphone className="h-3.5 w-3.5" />
@@ -916,13 +966,13 @@ export function ProjectWorkspacePage() {
                   </div>
 
                   {/* Center: Address Bar */}
-                  <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/[0.06] bg-[#09090B] px-2.5 py-1">
-                    <span className="truncate font-mono text-[11px] text-zinc-400">
+                  <div className="flex h-7 min-w-0 flex-1 items-center rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5">
+                    <span className="truncate font-mono text-xs text-[var(--text-muted)]">
                       {previewUrl || "Preview URL unavailable"}
                     </span>
                   </div>
 
-                  {/* Right: Reload, Copy URL, Open in New Tab */}
+                  {/* Right: Reload, Copy URL, Open, Deploy */}
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
@@ -931,7 +981,7 @@ export function ProjectWorkspacePage() {
                         setIframeKey((k) => k + 1);
                       }}
                       title="Reload preview"
-                      className="rounded-lg border border-white/[0.08] bg-[#18181F] p-1.5 text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                     </button>
@@ -941,12 +991,14 @@ export function ProjectWorkspacePage() {
                       onClick={handleCopyUrl}
                       disabled={!previewUrl}
                       title="Copy preview URL"
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#18181F] px-2 py-1 text-[11px] text-zinc-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-40"
+                      className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-40"
                     >
                       {copiedUrl ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-400" />
-                          <span className="text-emerald-400">Copied</span>
+                          <Check className="h-3 w-3 text-[var(--success)]" />
+                          <span className="hidden text-[var(--success)] sm:inline">
+                            Copied
+                          </span>
                         </>
                       ) : (
                         <>
@@ -962,7 +1014,7 @@ export function ProjectWorkspacePage() {
                         target="_blank"
                         rel="noreferrer"
                         title="Open in new tab"
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#18181F] px-2 py-1 text-[11px] text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                       >
                         <ExternalLink className="h-3 w-3" />
                         <span className="hidden sm:inline">Open</span>
@@ -977,10 +1029,10 @@ export function ProjectWorkspacePage() {
                       }}
                       disabled={isRunning || !previewUrl}
                       title="Publish app"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#FF549A] to-[#7C5CFF] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm shadow-[#FF549A]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-md bg-[var(--text-primary)] px-2.5 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       {deployUrl && !deploying && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                       )}
                       {deploying ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -994,10 +1046,10 @@ export function ProjectWorkspacePage() {
 
                 {/* Runtime Error Feedback Banner */}
                 {runtimeError && (
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-rose-500/25 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--danger)]/30 bg-[var(--danger-muted)] px-3 py-1.5 text-xs text-[var(--danger)]">
                     <div className="flex min-w-0 items-center gap-2">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
-                      <span className="truncate text-[11px]">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate text-xs">
                         Something went wrong in the preview.
                       </span>
                     </div>
@@ -1006,7 +1058,7 @@ export function ProjectWorkspacePage() {
                         type="button"
                         onClick={handleFixRuntimeError}
                         disabled={isRunning}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-400/30 bg-rose-500/20 px-2 py-1 text-[11px] font-medium text-rose-100 transition hover:bg-rose-500/30 disabled:opacity-40"
+                        className="inline-flex h-6 items-center gap-1 rounded border border-[var(--danger)]/30 bg-[var(--surface)] px-2 text-[11px] font-medium text-[var(--danger)] transition-opacity hover:opacity-85 disabled:opacity-40"
                       >
                         <Wrench className="h-3 w-3" />
                         Fix with Snap Build
@@ -1015,16 +1067,16 @@ export function ProjectWorkspacePage() {
                         type="button"
                         onClick={() => setRuntimeError(null)}
                         title="Dismiss"
-                        className="rounded-md p-1 text-rose-300 transition hover:bg-white/[0.08] hover:text-white"
+                        className="rounded p-0.5 text-[var(--danger)] transition-opacity hover:opacity-75"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
                 )}
 
                 {/* Responsive Iframe Container */}
-                <div className="flex min-h-0 flex-1 items-stretch justify-center overflow-auto bg-[#09090B]">
+                <div className="flex min-h-0 flex-1 items-stretch justify-center overflow-auto bg-[var(--bg)]">
                   {previewUrl ? (
                     <iframe
                       key={iframeKey}
@@ -1033,14 +1085,14 @@ export function ProjectWorkspacePage() {
                       style={{ width: VIEWPORT_WIDTHS[viewport] }}
                       className={`h-full max-w-full border-0 bg-white transition-[width] duration-200 ease-out ${
                         viewport !== "desktop"
-                          ? "border-x border-white/[0.1] shadow-2xl"
+                          ? "border-x border-[var(--border)]"
                           : ""
                       } ${isDragging ? "pointer-events-none" : ""}`}
                       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center">
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-[var(--text-muted)]">
                         {sandboxError || "No active sandbox preview URL"}
                       </p>
                       <button
@@ -1056,7 +1108,7 @@ export function ProjectWorkspacePage() {
                             })
                             .catch((err) => setSandboxError(err.message));
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#18181F] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                         Reconnect Sandbox

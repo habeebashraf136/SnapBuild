@@ -95,19 +95,19 @@ export function FileExplorer({ projectId, refreshKey }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#09090B]">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111116] px-4 py-2.5">
+    <div className="flex h-full min-h-0 flex-col bg-[var(--bg)]">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <button
             type="button"
             onClick={goUp}
             disabled={currentPath === "."}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/[0.08] bg-[#18181F] px-2 py-1 text-zinc-300 transition hover:bg-white/[0.08] disabled:opacity-40"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-xs text-[var(--text-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
           >
             <ArrowLeft className="h-3 w-3" />
             Up
           </button>
-          <span className="truncate font-mono text-zinc-400">
+          <span className="truncate font-mono text-xs text-[var(--text-muted)]">
             /app{currentPath === "." ? "" : `/${currentPath}`}
           </span>
         </div>
@@ -117,7 +117,7 @@ export function FileExplorer({ projectId, refreshKey }) {
             href={projectsApi.downloadUrl(projectId)}
             download
             title="Download project as ZIP"
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#18181F] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-xs text-[var(--text-primary)] transition-opacity hover:opacity-85"
           >
             <Download className="h-3 w-3" />
             <span className="hidden sm:inline">Download ZIP</span>
@@ -126,7 +126,7 @@ export function FileExplorer({ projectId, refreshKey }) {
           <button
             type="button"
             onClick={() => loadFiles(currentPath)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#18181F] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-white/[0.08]"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-xs text-[var(--text-primary)] transition-opacity hover:opacity-85"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -136,17 +136,17 @@ export function FileExplorer({ projectId, refreshKey }) {
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Left: Directory List */}
-        <div className="max-h-52 shrink-0 overflow-y-auto border-b border-white/[0.08] p-2 md:max-h-none md:w-56 md:border-r md:border-b-0">
+        <div className="max-h-52 shrink-0 overflow-y-auto border-b border-[var(--border)] bg-[var(--surface)] p-2 md:max-h-none md:w-56 md:border-r md:border-b-0">
           {loading && files.length === 0 ? (
-            <div className="flex h-32 items-center justify-center text-zinc-500">
-              <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
+            <div className="flex h-32 items-center justify-center text-[var(--text-muted)]">
+              <Loader2 className="h-4 w-4 animate-spin" />
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-3 text-xs text-rose-300">
+            <div className="rounded-md border border-[var(--danger)]/30 bg-[var(--danger-muted)] p-2.5 text-xs text-[var(--danger)]">
               {error}
             </div>
           ) : files.length === 0 ? (
-            <div className="py-10 text-center text-xs text-zinc-500">
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
               Directory is empty
             </div>
           ) : (
@@ -163,18 +163,16 @@ export function FileExplorer({ projectId, refreshKey }) {
                     <button
                       type="button"
                       onClick={() => openEntry(entry)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                      className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-xs transition-colors ${
                         isSelected
-                          ? "bg-white/[0.1] font-medium text-white"
-                          : isDir
-                          ? "text-zinc-200 hover:bg-white/[0.05]"
-                          : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
+                          ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {isDir ? (
-                        <Folder className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                        <Folder className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                       ) : (
-                        <File className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                        <File className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] opacity-70" />
                       )}
                       <span className="truncate font-mono">{entry.name}</span>
                     </button>
@@ -186,19 +184,19 @@ export function FileExplorer({ projectId, refreshKey }) {
         </div>
 
         {/* Right: Read-Only Code Viewer */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--bg)]">
           {!selectedPath ? (
-            <div className="flex flex-1 items-center justify-center px-4 text-center text-xs text-zinc-500">
+            <div className="flex flex-1 items-center justify-center px-4 text-center text-xs text-[var(--text-muted)]">
               Select a file to view its code
             </div>
           ) : (
             <>
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#141419] px-3 py-2">
+              <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3">
                 <div className="flex min-w-0 items-center gap-2 text-xs">
-                  <span className="truncate font-mono text-zinc-200">
+                  <span className="truncate font-mono text-[var(--text-primary)]">
                     {selectedPath}
                   </span>
-                  <span className="shrink-0 rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400">
+                  <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                     Read-only
                   </span>
                 </div>
@@ -207,34 +205,34 @@ export function FileExplorer({ projectId, refreshKey }) {
                   type="button"
                   onClick={handleCopy}
                   disabled={loadingFile || !fileContent}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#18181F] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-[11px] font-medium text-[var(--text-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3 w-3 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <Check className="h-3 w-3 text-[var(--success)]" />
+                      Copied
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      <span>Copy</span>
+                      Copy
                     </>
                   )}
                 </button>
               </div>
 
               {fileError && (
-                <div className="shrink-0 border-b border-rose-500/20 bg-rose-950/30 px-3 py-2 text-xs text-rose-300">
+                <div className="shrink-0 border-b border-[var(--danger)]/30 bg-[var(--danger-muted)] px-3 py-2 text-xs text-[var(--danger)]">
                   {fileError}
                 </div>
               )}
 
               {loadingFile ? (
-                <div className="flex flex-1 items-center justify-center text-zinc-500">
-                  <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
+                <div className="flex flex-1 items-center justify-center text-[var(--text-muted)]">
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 </div>
               ) : (
-                <pre className="min-h-0 flex-1 overflow-auto bg-[#09090B] p-4 font-mono text-xs leading-relaxed text-zinc-200 selection:bg-zinc-700">
+                <pre className="min-h-0 flex-1 overflow-auto bg-[var(--bg)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
                   <code>{fileContent}</code>
                 </pre>
               )}

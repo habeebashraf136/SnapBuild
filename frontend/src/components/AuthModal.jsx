@@ -1,4 +1,4 @@
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Loader2, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -25,6 +25,15 @@ export function AuthModal({
     }
   }, [initialMode, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeyDown(e) {
+      if (e.key === "Escape" && !submitting) onClose?.();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, submitting, onClose]);
+
   if (!isOpen) return null;
 
   async function handleSubmit(e) {
@@ -47,134 +56,128 @@ export function AuthModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-md">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-r from-[#FF5D8F]/20 via-[#8B5CF6]/15 to-transparent blur-2xl"
-        />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 animate-fade-in">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative w-full max-w-[380px] rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-modal)]"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
-        <div className="relative rounded-2xl border border-white/[0.08] bg-[#111116]/95 p-7 shadow-2xl backdrop-blur-xl">
+        <div className="mb-5 flex flex-col items-start">
+          <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-md bg-[var(--text-primary)] text-[var(--bg)]">
+            <Zap className="h-4 w-4 fill-current" />
+          </div>
+          <h2 className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
+            {mode === "register" ? "Create account" : "Sign in to Snap Build"}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            {subtitle || "Sign in or create an account to start building."}
+          </p>
+        </div>
+
+        <div className="mb-4 grid grid-cols-2 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] p-0.5">
           <button
             type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute top-4 right-4 rounded-lg p-1.5 text-zinc-400 transition-all duration-200 ease-out hover:bg-white/[0.06] hover:text-zinc-100"
+            onClick={() => {
+              setMode("login");
+              setError(null);
+            }}
+            className={`rounded-[5px] py-1.5 text-xs font-medium transition-colors ${
+              mode === "login"
+                ? "bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
           >
-            <X className="h-4 w-4" />
+            Sign in
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("register");
+              setError(null);
+            }}
+            className={`rounded-[5px] py-1.5 text-xs font-medium transition-colors ${
+              mode === "register"
+                ? "bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Sign up
+          </button>
+        </div>
 
-          <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF5D8F] to-[#8B5CF6] text-white shadow-lg shadow-[#FF5D8F]/20">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <h2 className="text-lg font-semibold tracking-tight text-white">
-              {mode === "register" ? "Create your account" : "Sign in to continue"}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-              {subtitle ||
-                "Sign in or create a free account to start building your app."}
-            </p>
+        {error && (
+          <div className="mb-4 rounded-md border border-[var(--danger)]/30 bg-[var(--danger-muted)] px-3 py-2 text-xs text-[var(--danger)]">
+            {error}
           </div>
+        )}
 
-          <div className="mb-5 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-[#09090B] p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError(null);
-              }}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all duration-200 ease-out ${
-                mode === "login"
-                  ? "bg-[#18181F] text-white shadow-sm"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("register");
-                setError(null);
-              }}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all duration-200 ease-out ${
-                mode === "register"
-                  ? "bg-[#18181F] text-white shadow-sm"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              Sign up
-            </button>
-          </div>
-
-          {error && (
-            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-300">
-              {error}
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          {mode === "register" && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
+                Username
+              </label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Alex"
+                className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+              />
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === "register" && (
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  required
-                  minLength={2}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Alex"
-                  className="w-full rounded-xl border border-white/[0.08] bg-[#18181F] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all duration-200 ease-out focus:border-[#FF5D8F]/60 focus:ring-2 focus:ring-[#FF5D8F]/20"
-                />
-              </div>
-            )}
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+            />
+          </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/[0.08] bg-[#18181F] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all duration-200 ease-out focus:border-[#FF5D8F]/60 focus:ring-2 focus:ring-[#FF5D8F]/20"
-              />
-            </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              minLength={mode === "register" ? 6 : 1}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={
+                mode === "register" ? "At least 6 characters" : "••••••••"
+              }
+              className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+            />
+          </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                minLength={mode === "register" ? 6 : 1}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={
-                  mode === "register" ? "At least 6 characters" : "••••••••"
-                }
-                className="w-full rounded-xl border border-white/[0.08] bg-[#18181F] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all duration-200 ease-out focus:border-[#FF5D8F]/60 focus:ring-2 focus:ring-[#FF5D8F]/20"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5D8F] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#FF5D8F]/20 transition-all duration-200 ease-out hover:brightness-110 disabled:opacity-60"
-            >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "register"
-                ? "Create account & continue"
-                : "Sign in & continue"}
-            </button>
-          </form>
-        </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="mt-1 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[var(--text-primary)] px-4 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-55"
+          >
+            {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {mode === "register" ? "Create account" : "Sign in"}
+          </button>
+        </form>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export default defineConfig({
               res.end(
                 JSON.stringify({
                   error:
-                    "Cannot connect to the Lovable backend server. Please ensure it is running on port 4000.",
+                    "Cannot connect to the Snap Build backend server. Please ensure it is running on port 4000.",
                 })
               );
             }

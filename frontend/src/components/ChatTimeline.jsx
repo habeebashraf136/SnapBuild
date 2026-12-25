@@ -35,18 +35,18 @@ function CodeBlock({ language, code }) {
   }
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-white/[0.08] bg-[#09090B]">
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#141419] px-3 py-1.5 text-[11px] text-zinc-400">
+    <div className="my-2.5 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg)]">
+      <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 text-[11px] text-[var(--text-muted)]">
         <span className="font-mono">{language || "code"}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-100"
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" />
-              <span className="text-emerald-400">Copied</span>
+              <Check className="h-3 w-3 text-[var(--success)]" />
+              <span className="text-[var(--success)]">Copied</span>
             </>
           ) : (
             <>
@@ -56,7 +56,7 @@ function CodeBlock({ language, code }) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-zinc-200">
+      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
         <code>{code}</code>
       </pre>
     </div>
@@ -65,40 +65,42 @@ function CodeBlock({ language, code }) {
 
 function AssistantMarkdown({ text }) {
   return (
-    <div className="prose-invert max-w-none text-sm leading-relaxed text-zinc-200">
+    <div className="max-w-none text-[13px] leading-relaxed text-[var(--text-primary)]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => (
-            <h1 className="mt-3 mb-2 text-base font-semibold tracking-tight text-white first:mt-0">
+            <h1 className="mt-3 mb-1.5 text-sm font-semibold tracking-tight text-[var(--text-primary)] first:mt-0">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-3 mb-1.5 text-sm font-semibold tracking-tight text-white first:mt-0">
+            <h2 className="mt-3 mb-1.5 text-[13px] font-semibold tracking-tight text-[var(--text-primary)] first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-2.5 mb-1 text-sm font-medium text-zinc-100 first:mt-0">
+            <h3 className="mt-2 mb-1 text-[13px] font-medium text-[var(--text-primary)] first:mt-0">
               {children}
             </h3>
           ),
           p: ({ children }) => (
-            <p className="mb-2.5 last:mb-0 leading-relaxed text-zinc-200">
+            <p className="mb-2 last:mb-0 leading-relaxed text-[var(--text-primary)]">
               {children}
             </p>
           ),
           strong: ({ children }) => (
-            <strong className="font-semibold text-white">{children}</strong>
+            <strong className="font-semibold text-[var(--text-primary)]">
+              {children}
+            </strong>
           ),
           ul: ({ children }) => (
-            <ul className="mb-2.5 list-disc space-y-1 pl-5 text-zinc-300 last:mb-0">
+            <ul className="mb-2 list-disc space-y-1 pl-4 text-[var(--text-primary)] last:mb-0">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="mb-2.5 list-decimal space-y-1 pl-5 text-zinc-300 last:mb-0">
+            <ol className="mb-2 list-decimal space-y-1 pl-4 text-[var(--text-primary)] last:mb-0">
               {children}
             </ol>
           ),
@@ -108,13 +110,13 @@ function AssistantMarkdown({ text }) {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-zinc-100 underline decoration-zinc-500 underline-offset-2 hover:decoration-white"
+              className="font-medium text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
             >
               {children}
             </a>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-2.5 border-l-2 border-zinc-700 pl-3 text-zinc-400">
+            <blockquote className="my-2 border-l-2 border-[var(--border)] pl-3 text-[var(--text-muted)]">
               {children}
             </blockquote>
           ),
@@ -129,7 +131,7 @@ function AssistantMarkdown({ text }) {
 
             return (
               <code
-                className="rounded-md border border-white/[0.08] bg-[#18181F] px-1.5 py-0.5 font-mono text-[12px] text-zinc-100"
+                className="rounded border border-[var(--border)] bg-[var(--surface-elevated)] px-1 py-0.5 font-mono text-[12px] text-[var(--text-primary)]"
                 {...props}
               >
                 {children}
@@ -149,19 +151,19 @@ function ToolIcon({ name }) {
   switch (name) {
     case "write_file":
     case "read_file":
-      return <FileCode2 className="h-3.5 w-3.5 text-zinc-300" />;
+      return <FileCode2 className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
     case "list_files":
-      return <FolderOpen className="h-3.5 w-3.5 text-amber-400" />;
+      return <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[var(--warning)]" />;
     case "delete_file":
-      return <Trash2 className="h-3.5 w-3.5 text-rose-400" />;
+      return <Trash2 className="h-3.5 w-3.5 shrink-0 text-[var(--danger)]" />;
     case "run_bash":
-      return <Terminal className="h-3.5 w-3.5 text-emerald-400" />;
+      return <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--success)]" />;
     case "web_search":
-      return <Globe className="h-3.5 w-3.5 text-sky-400" />;
+      return <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />;
     case "delegate_subagent":
-      return <Cpu className="h-3.5 w-3.5 text-sky-400" />;
+      return <Cpu className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />;
     default:
-      return <Terminal className="h-3.5 w-3.5 text-zinc-400" />;
+      return <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
   }
 }
 
@@ -224,40 +226,40 @@ function ToolRow({ name, args, output, status = "done", durationMs }) {
       <button
         type="button"
         onClick={() => output && setExpanded((v) => !v)}
-        className={`flex w-full items-center justify-between gap-2.5 px-3.5 py-2 text-left transition-colors duration-150 ${
-          output ? "cursor-pointer hover:bg-white/[0.03]" : "cursor-default"
+        className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors ${
+          output ? "cursor-pointer hover:bg-[var(--surface-elevated)]" : "cursor-default"
         }`}
       >
         <div className="flex min-w-0 items-center gap-2">
           <ToolIcon name={name} />
-          <span className="shrink-0 text-zinc-400">{verb}</span>
-          <span className="truncate font-mono text-[11px] text-zinc-200">
+          <span className="shrink-0 text-[var(--text-muted)]">{verb}</span>
+          <span className="truncate font-mono text-[11px] text-[var(--text-primary)]">
             {target}
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {durationLabel && (
-            <span className="font-mono text-[10px] text-zinc-500">
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">
               {durationLabel}
             </span>
           )}
           {status === "running" ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--warning)]" />
           ) : (
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/90" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
           )}
           {output &&
             (expanded ? (
-              <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+              <ChevronDown className="h-3 w-3 text-[var(--text-muted)]" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
+              <ChevronRight className="h-3 w-3 text-[var(--text-muted)]" />
             ))}
         </div>
       </button>
 
       {expanded && output && (
-        <pre className="max-h-48 overflow-auto border-t border-white/[0.06] bg-[#09090B]/90 px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-zinc-300 whitespace-pre-wrap break-words">
+        <pre className="max-h-44 overflow-auto border-t border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[11px] leading-relaxed text-[var(--text-muted)] whitespace-pre-wrap break-words">
           {typeof output === "string" ? output : JSON.stringify(output, null, 2)}
         </pre>
       )}
@@ -273,35 +275,35 @@ function SubagentRow({ task, focusPath, report, status = "done" }) {
       <button
         type="button"
         onClick={() => report && setExpanded((v) => !v)}
-        className={`flex w-full items-center justify-between gap-2.5 px-3.5 py-2 text-left transition-colors duration-150 ${
-          report ? "cursor-pointer hover:bg-white/[0.03]" : "cursor-default"
+        className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors ${
+          report ? "cursor-pointer hover:bg-[var(--surface-elevated)]" : "cursor-default"
         }`}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <Cpu className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-          <span className="shrink-0 text-zinc-400">Sub-agent</span>
-          <span className="truncate font-mono text-[11px] text-sky-200">
+          <Cpu className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+          <span className="shrink-0 text-[var(--text-muted)]">Sub-agent</span>
+          <span className="truncate font-mono text-[11px] text-[var(--text-primary)]">
             {focusPath || "."}: {task}
           </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           {status === "running" ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--warning)]" />
           ) : (
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/90" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
           )}
           {report &&
             (expanded ? (
-              <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+              <ChevronDown className="h-3 w-3 text-[var(--text-muted)]" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
+              <ChevronRight className="h-3 w-3 text-[var(--text-muted)]" />
             ))}
         </div>
       </button>
 
       {expanded && report && (
-        <p className="border-t border-white/[0.06] bg-[#09090B]/90 px-3.5 py-2.5 text-[11px] leading-relaxed text-sky-200/85 whitespace-pre-wrap">
+        <p className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)] whitespace-pre-wrap">
           {report}
         </p>
       )}
@@ -341,7 +343,7 @@ function buildGroupSummary(steps, hasRunning) {
       };
     }
     return {
-      label: `Working in sandbox (${steps.length} ${steps.length === 1 ? "step" : "steps"})...`,
+      label: `Working (${steps.length} ${steps.length === 1 ? "step" : "steps"})...`,
       duration: null,
     };
   }
@@ -419,9 +421,9 @@ function ToolActivityGroup({ entries, toolOutputsById }) {
   const { label, duration } = buildGroupSummary(steps, hasRunning);
 
   return (
-    <div className="space-y-2 pl-10 animate-fade-in">
+    <div className="space-y-2 pl-9 animate-fade-in">
       {notes.map((note, i) => (
-        <p key={i} className="text-xs leading-relaxed text-zinc-400">
+        <p key={i} className="text-xs leading-relaxed text-[var(--text-muted)]">
           {note}
         </p>
       ))}
@@ -429,28 +431,28 @@ function ToolActivityGroup({ entries, toolOutputsById }) {
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-[#111116] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-white/[0.12] hover:bg-[#18181F] hover:text-white"
+        className="inline-flex h-7 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-elevated)]"
       >
         {hasRunning ? (
-          <Loader2 className="h-3 w-3 animate-spin text-zinc-300" />
+          <Loader2 className="h-3 w-3 animate-spin text-[var(--warning)]" />
         ) : (
-          <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+          <CheckCircle2 className="h-3 w-3 text-[var(--success)]" />
         )}
-        <span>{label}</span>
+        <span className="truncate">{label}</span>
         {duration && (
-          <span className="font-mono text-[10px] text-zinc-500">
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
             {duration}
           </span>
         )}
         {expanded ? (
-          <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+          <ChevronDown className="h-3 w-3 text-[var(--text-muted)]" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
+          <ChevronRight className="h-3 w-3 text-[var(--text-muted)]" />
         )}
       </button>
 
       {expanded && (
-        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111116] divide-y divide-white/[0.06] animate-fade-in">
+        <div className="divide-y divide-[var(--border)] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] animate-fade-in">
           {steps.map((step) =>
             step.kind === "subagent" ? (
               <SubagentRow
@@ -532,9 +534,9 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
   flushToolEntries();
 
   return (
-    <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+    <div className="flex-1 space-y-3.5 overflow-y-auto px-3.5 py-4">
       {blocks.length === 0 && (
-        <div className="flex h-full items-center justify-center text-sm text-zinc-500">
+        <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
           Waiting for the agent to start...
         </div>
       )}
@@ -554,11 +556,11 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
 
         if (item.role === "user" && item.type === "text") {
           return (
-            <div key={block.key} className="flex min-w-0 items-start gap-3 animate-fade-in">
-              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-[#18181F] text-zinc-300">
+            <div key={block.key} className="flex min-w-0 items-start gap-2.5 animate-fade-in">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-muted)]">
                 <User className="h-3.5 w-3.5" />
               </div>
-              <div className="min-w-0 max-w-full flex-1 rounded-2xl rounded-tl-sm border border-white/[0.08] bg-[#18181F] px-4 py-2.5 text-sm leading-relaxed text-zinc-100 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+              <div className="min-w-0 max-w-full flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-[13px] leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                 {item.content?.text}
               </div>
             </div>
@@ -567,11 +569,11 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
 
         if (item.role === "assistant" && item.type === "text") {
           return (
-            <div key={block.key} className="flex min-w-0 items-start gap-3 animate-fade-in">
-              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-[#111116] text-zinc-200">
+            <div key={block.key} className="flex min-w-0 items-start gap-2.5 animate-fade-in">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]">
                 <Bot className="h-3.5 w-3.5" />
               </div>
-              <div className="min-w-0 flex-1 overflow-hidden rounded-2xl rounded-tl-sm border border-white/[0.06] bg-[#111116]/70 px-4 py-3 break-words [overflow-wrap:anywhere]">
+              <div className="min-w-0 flex-1 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 break-words [overflow-wrap:anywhere]">
                 <AssistantMarkdown text={item.content?.text} />
               </div>
             </div>
@@ -581,10 +583,10 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
         if (item.type === "error") {
           const isLastBlock = blockIdx === blocks.length - 1;
           return (
-            <div key={block.key} className="pl-10 animate-fade-in">
-              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-rose-500/25 bg-rose-950/25 px-3.5 py-2.5 text-xs text-rose-200">
-                <div className="flex min-w-0 items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <div key={block.key} className="pl-9 animate-fade-in">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--danger)]/30 bg-[var(--danger-muted)] px-3 py-2 text-xs text-[var(--danger)]">
+                <div className="flex min-w-0 items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span className="leading-relaxed">
                     {formatErrorMessage(item.content?.message)}
                   </span>
@@ -594,10 +596,10 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
                   <button
                     type="button"
                     onClick={onRetryLastPrompt}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-400/25 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-100 transition hover:bg-rose-500/25"
+                    className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-[var(--danger)]/30 bg-[var(--surface)] px-2 text-[11px] font-medium text-[var(--danger)] transition-opacity hover:opacity-85"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    Retry last prompt
+                    Retry
                   </button>
                 )}
               </div>
@@ -609,9 +611,9 @@ export function ChatTimeline({ items, isRunning, onRetryLastPrompt }) {
       })}
 
       {isRunning && (
-        <div className="flex items-center gap-2 pl-10 text-xs text-zinc-400">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
-          <span>Agent is working in sandbox...</span>
+        <div className="flex items-center gap-2 pl-9 text-xs text-[var(--text-muted)]">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--warning)]" />
+          <span>Working...</span>
         </div>
       )}
 
