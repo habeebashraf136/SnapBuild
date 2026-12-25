@@ -13,6 +13,7 @@ A full-stack AI-powered web app builder. Describe an app in plain English, watch
 - **One-Click Static Deployment (AWS S3 + CloudFront)**: Builds the sandbox app with `npx vite build --base=./`, uploads binary `dist/` artifacts with exact MIME types to S3 under `deploys/<shortId>/`, returns a shareable CloudFront HTTPS URL, and automatically cleans up S3 files when a project is deleted.
 - **Real-Time Streaming & Multi-Instance Scaling**: Server-Sent Events (SSE) backed by optional **Redis Pub/Sub** (`snapbuild:sse`) with automatic fallback to local delivery, plus incremental `?after=` polling fallback.
 - **Read-Only Code Showcase & ZIP Export**: Browse and copy generated files from `/app` (read-only so agent context stays in sync) and download the full project as a `.zip`.
+- **Developer-Tool UI with Light & Dark Mode**: Restrained Linear/Vercel/Raycast-inspired interface (`frontend/DESIGN.md`) with persistent Light/Dark theming (no-flash init, `prefers-color-scheme` fallback), mobile `Chat | Preview` tab switch below `768px`, project delete confirmation modal, and 6 starter templates.
 - **Per-User Credits & Usage Metering**: Tracks LLM token cost + E2B runtime cost + configurable profit margin in `usage_logs`, blocks prompts at `0` credits (HTTP `402`), and displays remaining/used credits on the Profile page.
 - **Secure Auth & Production Readiness**: JWT in `httpOnly` cookies (`sameSite: "none"` + `secure: true` in production for cross-domain deploys), Redis `jti` token blacklisting on logout, bcryptjs hashing, Zod validation, ownership middleware, and rate limiting.
 
@@ -54,15 +55,17 @@ lovable/
 │       ├── orchestrator/       # agentManager, agentLoop, subAgent, contextManager, tools, systemPrompt, streamManager
 │       └── services/           # sandbox.service.js, deploy.service.js, search.service.js, llm/
 └── frontend/
+    ├── .gitignore
     ├── .env.example
+    ├── DESIGN.md               # Light & Dark semantic token design system
     ├── package.json
     ├── vite.config.js
     └── src/
-        ├── App.jsx             # Lazy-loaded routes + Suspense
+        ├── App.jsx             # ThemeProvider + lazy-loaded routes + Suspense
         ├── api/client.js
-        ├── context/AuthContext.jsx
+        ├── context/            # AuthContext.jsx, ThemeContext.jsx
         ├── utils/formatError.js
-        ├── components/         # ChatTimeline, FileExplorer, DeployModal, SandboxLoader, ProjectSidebar, AuthModal, ErrorBoundary, ProtectedRoute
+        ├── components/         # ChatTimeline, ConfirmDeleteModal, DeployModal, FileExplorer, SandboxLoader, ThemeToggle, ProjectSidebar, AuthModal, ErrorBoundary, ProtectedRoute
         └── pages/              # DashboardPage, ProjectWorkspacePage, ProfilePage, LoginPage, RegisterPage
 ```
 
